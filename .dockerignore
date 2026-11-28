@@ -8,3 +8,6 @@
 !toolchain
 !toolchain/buildx-security.patch
 !toolchain/ubuntu-security-packages.lock
+!toolchain/ubuntu-apt-security.lock
+!toolchain/ubuntu-current-security.lock
+!toolchain/install-current-ubuntu-security-updates.sh

@@ -233,7 +233,7 @@ require_marker Dockerfile.dapper 'ARG DOCKER_GIT_COMMIT=a7dcaa6fdb6ed04aacbfdc76
 require_marker Dockerfile.dapper 'ARG DOCKER_SOURCE_DATE_EPOCH=1785922455' ECR_SYNC_DOCKER_SOURCE_EPOCH_MISSING
 require_marker Dockerfile.dapper 'ARG DOCKER_SOURCE_SHA256=6e5c91d3a5a79db78cf989d07727d00e757aa0da4d135a3ce4b86061b83fb511' ECR_SYNC_DOCKER_SOURCE_SHA_MISSING
 require_marker Dockerfile.dapper 'ARG DOCKER_UPSTREAM_X_TEXT_VERSION=v0.40.0' ECR_SYNC_DOCKER_UPSTREAM_X_TEXT_VERSION_MISSING
-require_marker Dockerfile.dapper 'ARG DOCKER_X_TEXT_VERSION=v0.42.0' ECR_SYNC_DOCKER_X_TEXT_VERSION_NOT_PATCHED
+require_marker Dockerfile.dapper 'ARG DOCKER_X_TEXT_VERSION=v0.44.0' ECR_SYNC_DOCKER_X_TEXT_VERSION_NOT_PATCHED
 require_marker Dockerfile.dapper 'ARG DOCKER_UPSTREAM_GRPC_VERSION=v1.82.1' ECR_SYNC_DOCKER_UPSTREAM_GRPC_VERSION_MISSING
 require_marker Dockerfile.dapper 'ARG DOCKER_GRPC_VERSION=v1.83.2' ECR_SYNC_DOCKER_GRPC_VERSION_NOT_PATCHED
 require_marker Dockerfile.dapper 'go get "golang.org/x/text@${DOCKER_X_TEXT_VERSION}" "google.golang.org/grpc@${DOCKER_GRPC_VERSION}"' ECR_SYNC_DOCKER_GO_PATCH_STEP_MISSING
@@ -243,7 +243,7 @@ require_marker Dockerfile.dapper 'ARG BUILDX_SOURCE_DATE_EPOCH=1785856317' ECR_S
 require_marker Dockerfile.dapper 'ARG BUILDX_SOURCE_SHA256=fb28b5c2a198d05482f0656dfb7ee161240a904e36697bf7108e5d517f23854b' ECR_SYNC_BUILDX_SOURCE_SHA_MISSING
 require_marker Dockerfile.dapper 'ARG BUILDX_SECURITY_PATCH_SHA256=a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7' ECR_SYNC_BUILDX_PATCH_SHA_MISSING
 require_marker Dockerfile.dapper 'ARG BUILDX_GO_ARCHIVE_VERSION=v0.3.0' ECR_SYNC_BUILDX_GO_ARCHIVE_VERSION_MISSING
-require_marker Dockerfile.dapper 'ARG BUILDX_X_MOD_VERSION=v0.41.0' ECR_SYNC_BUILDX_X_MOD_VERSION_MISSING
+require_marker Dockerfile.dapper 'ARG BUILDX_X_MOD_VERSION=v0.42.0' ECR_SYNC_BUILDX_X_MOD_VERSION_MISSING
 require_marker Dockerfile.dapper 'ARG BUILDX_UPSTREAM_GRPC_VERSION=v1.82.1' ECR_SYNC_BUILDX_UPSTREAM_GRPC_VERSION_MISSING
 require_marker Dockerfile.dapper 'ARG BUILDX_GRPC_VERSION=v1.83.2' ECR_SYNC_BUILDX_GRPC_VERSION_NOT_PATCHED
 require_marker Dockerfile.dapper 'go get "google.golang.org/grpc@${BUILDX_GRPC_VERSION}"' ECR_SYNC_BUILDX_GRPC_PATCH_STEP_MISSING
@@ -781,7 +781,7 @@ require_marker .github/workflows/supply-chain.yml 'select(.name == "pasturestack
 require_marker .github/workflows/supply-chain.yml 'diff -u toolchain/buildx-security.patch evidence/buildx-security.patch' ECR_SYNC_BUILDX_PATCH_EVIDENCE_MISSING
 require_marker .github/workflows/supply-chain.yml 'a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7  evidence/buildx-security.patch' ECR_SYNC_BUILDX_EVIDENCE_SHA_MISSING
 require_marker .github/workflows/supply-chain.yml 'pkg:golang/github.com/moby/go-archive@v0.3.0' ECR_SYNC_BUILDX_GO_ARCHIVE_SBOM_GATE_MISSING
-require_marker .github/workflows/supply-chain.yml 'pkg:golang/golang.org/x/mod@v0.41.0' ECR_SYNC_BUILDX_X_MOD_SBOM_GATE_MISSING
+require_marker .github/workflows/supply-chain.yml 'pkg:golang/golang.org/x/mod@v0.42.0' ECR_SYNC_BUILDX_X_MOD_SBOM_GATE_MISSING
 require_marker .github/workflows/supply-chain.yml 'pkg:golang/google.golang.org/grpc@v1.83.2' ECR_SYNC_BUILDX_GRPC_SBOM_GATE_MISSING
 require_marker .github/workflows/supply-chain.yml 'pkg:golang/github.com/moby/go-archive@v0.2.1' ECR_SYNC_BUILDX_GO_ARCHIVE_SBOM_REGRESSION_GATE_MISSING
 require_marker .github/workflows/supply-chain.yml 'pkg:golang/golang.org/x/mod@v0.38.0' ECR_SYNC_BUILDX_X_MOD_SBOM_REGRESSION_GATE_MISSING
@@ -864,7 +864,7 @@ if [ "$workflow_trivy_sudo_find_count" -ne 2 ] || \
   failure_count=$((failure_count + 1))
 fi
 require_marker .github/workflows/supply-chain.yml "stat -c '%u:%g' bin/ecr-credential-sync" ECR_SYNC_OUTPUT_OWNERSHIP_GATE_MISSING
-require_marker .github/workflows/supply-chain.yml "vex_expires='2026-11-06T00:00:00Z'" ECR_SYNC_DAPPER_VEX_EXPIRY_MISSING
+require_marker .github/workflows/supply-chain.yml "vex_expires='2026-12-06T00:00:00Z'" ECR_SYNC_DAPPER_VEX_EXPIRY_MISSING
 require_marker .github/workflows/supply-chain.yml 'evidence/dapper.openvex.json' ECR_SYNC_DAPPER_VEX_EVIDENCE_MISSING
 require_marker package/Dockerfile 'org.opencontainers.image.base.name="scratch"' ECR_SYNC_RUNTIME_KERNEL_HEADER_BOUNDARY_MISSING
 require_marker scripts/entry 'trap restore_output_ownership EXIT' ECR_SYNC_OUTPUT_OWNERSHIP_TRAP_MISSING

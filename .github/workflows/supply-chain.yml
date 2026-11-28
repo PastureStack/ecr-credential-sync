@@ -594,7 +594,7 @@ jobs:
           diff -u toolchain/buildx-security.patch evidence/buildx-security.patch
           echo 'a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7  evidence/buildx-security.patch' | sha256sum -c -
           bash scripts/check-buildx-module-versions \
-            evidence/buildx-go-version.txt go1.27.4 v0.3.0 v0.41.0 v1.83.2
+            evidence/buildx-go-version.txt go1.27.4 v0.3.0 v0.42.0 v1.83.2
           docker run --rm --entrypoint go \
             --volume "$PWD:/work:ro" "$DAPPER_IMAGE" \
             version -m /work/bin/ecr-credential-sync \
@@ -755,7 +755,7 @@ jobs:
             exact_property("pasturestack:host-buildx-go-version"; "1.27.4") and
             exact_property("pasturestack:host-buildx-go-sha256"; "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840") and
             exact_property("pasturestack:host-buildx-go-archive-version"; "v0.3.0") and
-            exact_property("pasturestack:host-buildx-x-mod-version"; "v0.41.0") and
+            exact_property("pasturestack:host-buildx-x-mod-version"; "v0.42.0") and
             exact_property("pasturestack:host-buildx-upstream-grpc-version"; "v1.82.1") and
             exact_property("pasturestack:host-buildx-grpc-version"; "v1.83.2") and
             exact_property("pasturestack:host-buildx-binary-sha256"; "2f20becd625d8a43ddf720ddabbb7028ac4efa7f1761b2078abde5e7701b173e") and
@@ -785,7 +785,7 @@ jobs:
           jq -e '
             [.components[]?
               | select(.name == "stdlib")
-              | select((.version // "") | test("^(go|v)?1\\.27\\.3$"))
+              | select((.version // "") | test("^(go|v)?1\\.27\\.4$"))
             ] | length >= 1
           ' evidence/dapper.cdx.json >/dev/null
           jq -e '
@@ -805,7 +805,7 @@ jobs:
               | select(.purl == "pkg:golang/github.com/moby/go-archive@v0.3.0")
             ] | length) >= 1 and
             ([.components[]?
-              | select(.purl == "pkg:golang/golang.org/x/mod@v0.41.0")
+              | select(.purl == "pkg:golang/golang.org/x/mod@v0.42.0")
             ] | length) >= 1 and
             ([.components[]?
               | select(.purl == "pkg:golang/google.golang.org/grpc@v1.83.2")
@@ -886,6 +886,9 @@ jobs:
 
           dapper_report=evidence/dapper-security.json
           bash .github/scripts/check-builder-header-boundary.sh "$DAPPER_IMAGE" > evidence/dapper-header-boundary.json
+          python3 -B .github/scripts/test_header_payload.py
+          bash .github/scripts/check-header-payload.sh "$DAPPER_IMAGE" > evidence/header-installed-payload.json
+          python3 .github/scripts/verify-builder-header-review.py < "$dapper_report"
           docker run --rm --entrypoint cat "$DAPPER_IMAGE" /usr/share/pasturestack/manifests/buildx-package-graph.txt > evidence/buildx-package-graph.txt
           docker run --rm --entrypoint cat "$DAPPER_IMAGE" /usr/share/pasturestack/manifests/docker-package-graph.txt > evidence/docker-package-graph.txt
           container=$(docker create "$DAPPER_IMAGE")
@@ -920,7 +923,7 @@ jobs:
             | select(.Severity == "CRITICAL" or .Severity == "HIGH")
             | select(.PkgName != "linux-libc-dev" or ((.FixedVersion // "") != ""))
           ] | length' "$dapper_report")"
-          vex_expires='2026-11-06T00:00:00Z'
+          vex_expires='2026-12-06T00:00:00Z'
           test "$(date -u +%s)" -lt "$(date -u -d "$vex_expires" +%s)"
           jq -r '.Results[]?.Vulnerabilities[]?
             | select(.Severity == "CRITICAL" or .Severity == "HIGH")
