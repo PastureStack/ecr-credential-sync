@@ -110,7 +110,7 @@ vendor/security patch
 Go 1.27.4 archive
 (`sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840`),
 and resulting Linux amd64 binary
-(`sha256:f310f44b12ea74044f8083c840e3da4646efe0eebea4d82d829d15dff5b2aadb`).
+(`sha256:2f20becd625d8a43ddf720ddabbb7028ac4efa7f1761b2078abde5e7701b173e`).
 As of 2026-09-09, upstream `v0.36.1` remains the latest signed Buildx release,
 but its official binary still records `go-archive v0.2.1`, `x/mod v0.38.0`, and
 `grpc v1.82.1`; upstream has no signed release containing all fixed module
