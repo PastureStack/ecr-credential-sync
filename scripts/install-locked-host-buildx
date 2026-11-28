@@ -377,9 +377,9 @@ prepare_and_build() {
   (
     cd "$source_root"
     GOMODCACHE="$module_cache_root" GOPROXY=https://proxy.golang.org \
-      "$go_bin" get "google.golang.org/grpc@${HOST_BUILDX_GRPC_VERSION}" "golang.org/x/net@v0.60.0" "github.com/containerd/containerd/v2@v2.3.7" \
-        go.opentelemetry.io/otel/sdk@v1.45.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.45.0 \
-        go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.45.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.45.0
+      "$go_bin" get "google.golang.org/grpc@${HOST_BUILDX_GRPC_VERSION}" "golang.org/x/net@v0.63.0" "github.com/containerd/containerd/v2@v2.3.7" \
+        go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace@v1.47.0 \
+        go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.47.0 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp@v1.47.0
     GOMODCACHE="$module_cache_root" GOPROXY=https://proxy.golang.org \
       "$go_bin" mod download
     GOMODCACHE="$module_cache_root" GOPROXY=https://proxy.golang.org \
@@ -417,6 +417,10 @@ cmp -s "$binary_one" "$binary_two" || fail binaries-not-reproducible
 
 actual_binary_sha=$(sha256sum -- "$binary_one")
 actual_binary_sha=${actual_binary_sha%% *}
+"$go_bin" version -m "$binary_one" | awk '
+  $1 == "dep" && ($2 == "github.com/moby/go-archive" || $2 == "golang.org/x/mod" || $2 == "google.golang.org/grpc") {
+    printf "ECR_SYNC_BUILDX_RESOLVED_MODULE name=%s version=%s\n", $2, $3
+  }' >&2
 [ "$actual_binary_sha" = "$HOST_BUILDX_BINARY_SHA256" ] || {
   printf 'ECR_SYNC_LOCKED_HOST_BUILDX_HASH expected=%s actual=%s\n' \
     "$HOST_BUILDX_BINARY_SHA256" "$actual_binary_sha" >&2

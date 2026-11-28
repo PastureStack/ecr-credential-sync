@@ -1,304 +1,165 @@
-name: Release
+name: Publish exact verified runtime
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Existing annotated pure numeric release tag to resume
+      producer_run:
+        description: Successful exact protected-main supply-chain run
         required: true
         type: string
 
 permissions:
   contents: write
+  actions: read
   packages: write
   id-token: write
   attestations: write
 
 concurrency:
-  group: ecr-credential-sync-release-${{ inputs.release_tag || github.ref }}
+  group: ecr-credential-sync-release-v3.1.7
   cancel-in-progress: false
 
 jobs:
-  release:
+  publish:
+    if: github.repository == 'PastureStack/ecr-credential-sync' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 30
     env:
-      DAPPER_IMAGE: local/ecr-credential-sync-release-dapper:${{ github.sha }}
-      DAPPER_BUILDKIT_IMAGE: moby/buildkit:v0.32.2@sha256:28a898719c18a33f4e8000685287fa36fd0dd9560c6440227d3a732d79bb41d8
+      GH_TOKEN: ${{ github.token }}
+      PRODUCER_RUN: ${{ inputs.producer_run }}
+      RELEASE_TAG: v3.1.7
       TARGET_REPOSITORY: ghcr.io/pasturestack/ecr-credential-sync
-      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
-      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
-
     steps:
-      - name: Check out immutable tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: v3.1.7
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Validate pure numeric release identity
+      - name: Verify exact signed producer and retained native evidence
         shell: bash
         run: |
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$PRODUCER_RUN" =~ ^[0-9]+$ ]]
           test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
-          release_commit="$(git rev-list -n 1 "$RELEASE_TAG")"
-          test "$(git rev-parse HEAD)" = "$release_commit"
-          printf 'RELEASE_COMMIT=%s\n' "$release_commit" >> "$GITHUB_ENV"
-          test -z "$(git status --porcelain)"
+          source=$(git rev-parse HEAD)
+          test "$source" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{}")"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$source" --jq .verification.verified)" = true
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER_RUN" > "$RUNNER_TEMP/producer.json"
+          jq -e --arg source "$source" --arg repository "$GITHUB_REPOSITORY" '
+            .status == "completed" and .conclusion == "success" and
+            .path == ".github/workflows/supply-chain.yml" and
+            .head_branch == "main" and .head_sha == $source and
+            .head_repository.full_name == $repository' "$RUNNER_TEMP/producer.json" >/dev/null
+          gh run download "$PRODUCER_RUN" --repo "$GITHUB_REPOSITORY" --name "security-runtime-$source" --dir dist/security-runtime
+          test "$(cat dist/security-runtime/source-revision.txt)" = "$source"
+          (cd dist/security-runtime && sha256sum --check --strict SHA256SUMS)
+          cp dist/security-runtime/SHA256SUMS dist/security-runtime/producer-SHA256SUMS
+          python3 .github/scripts/test-publication-input.py
+          python3 .github/scripts/test-release-assets.py
 
-      - name: Install repository-locked host Buildx
+      - name: Load and bind the exact tested runtime
         shell: bash
         run: |
           set -euo pipefail
-          umask 077
-          source toolchain/host-build-toolchain.lock
-          install_root="$RUNNER_TEMP/ecr-release-buildx"
-          docker_config_root="$RUNNER_TEMP/ecr-release-docker-config"
-          mkdir -m 0700 "$install_root" "$docker_config_root"
-          export DOCKER_CONFIG="$docker_config_root"
-          printf 'BUILDER_DOCKER_CONFIG=%s\n' "$docker_config_root" >> "$GITHUB_ENV"
-          locked_buildx="$(bash "$HOST_BUILDX_INSTALLER_PATH" "$install_root")"
-          test "$locked_buildx" = "$install_root/bin/docker-buildx"
-          test "$(sha256sum "$locked_buildx" | awk '{print $1}')" = "$HOST_BUILDX_BINARY_SHA256"
-          mkdir -m 0700 "$docker_config_root/cli-plugins"
-          install -m 0555 "$locked_buildx" "$docker_config_root/cli-plugins/docker-buildx"
-          printf 'DOCKER_CONFIG=%s\n' "$docker_config_root" >> "$GITHUB_ENV"
-          printf 'LOCKED_BUILDX=%s\n' "$locked_buildx" >> "$GITHUB_ENV"
-
-          builder="ecr-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          "$locked_buildx" create --name "$builder" --driver docker-container \
-            --driver-opt "image=$DAPPER_BUILDKIT_IMAGE" --use
-          "$locked_buildx" inspect --builder "$builder" --bootstrap
-          printf 'RELEASE_BUILDER=%s\n' "$builder" >> "$GITHUB_ENV"
-
-      - name: Build, test, and package exact tag
-        shell: bash
-        env:
-          ARCH: amd64
-          VERSION_OVERRIDE: ${{ inputs.release_tag || github.ref_name }}
-          TAG: ${{ inputs.release_tag || github.ref_name }}
-          REPO: ghcr.io/pasturestack
-          RUNTIME_IMAGE_BUILD_TOKEN: release-${{ github.run_id }}-${{ github.run_attempt }}
-        run: |
-          set -euo pipefail
-          make ci \
-            DAPPER_IMAGE="$DAPPER_IMAGE" \
-            DAPPER_BUILDX_COMMAND="$LOCKED_BUILDX" \
-            DAPPER_BUILDER="$RELEASE_BUILDER"
-          runtime_image="$(head -n 1 dist/images)"
-          test "$runtime_image" = "$TARGET_REPOSITORY:$RELEASE_TAG"
-          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$runtime_image")" = "$RELEASE_TAG"
-          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$runtime_image")" = "$RELEASE_COMMIT"
-          printf 'RUNTIME_IMAGE=%s\n' "$runtime_image" >> "$GITHUB_ENV"
-
-      - name: Scan release image and create evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          release_dir=dist/release
-          release_root="$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64"
-          mkdir -p "$release_root"
-          cp bin/ecr-credential-sync LICENSE COMPATIBILITY.md ORIGIN.md SECURITY.md THIRD_PARTY_NOTICES.md "$release_root/"
-          if [ -d LICENSES ]; then
-            cp -R LICENSES "$release_root/third-party-licenses"
-          fi
-
-          docker pull "$TRIVY_IMAGE"
-          cache="$RUNNER_TEMP/trivy-cache"
-          test ! -e "$cache"
-          mkdir -m 0700 "$cache"
-          printf 'TRIVY_CACHE_IDENTITY=%s\n' "$(stat -Lc '%d:%i:%u:%g:%a' "$cache")" >> "$GITHUB_ENV"
-          docker run --rm -v "$cache:/root/.cache/trivy" "$TRIVY_IMAGE" image --download-db-only
-          # The release rebuild must satisfy the same complete builder policy as
-          # the candidate; prior green checks are not a substitute for these bytes.
-          mkdir -p evidence
-          docker run --rm --network none \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/evidence:/evidence" \
-            -v "$cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" image --skip-db-update --offline-scan \
-            --scanners vuln,secret --list-all-pkgs --format json \
-            --output /evidence/dapper-security.json "$DAPPER_IMAGE"
-          docker run --rm --network none \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/evidence:/evidence" \
-            -v "$cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" image --skip-db-update --offline-scan --format cyclonedx \
-            --output /evidence/dapper.cdx.json "$DAPPER_IMAGE"
-          bash .github/scripts/check-builder-header-boundary.sh "$DAPPER_IMAGE" > evidence/dapper-header-boundary.json
-          docker run --rm --entrypoint cat "$DAPPER_IMAGE" /usr/share/pasturestack/manifests/buildx-package-graph.txt > evidence/buildx-package-graph.txt
-          docker run --rm --entrypoint cat "$DAPPER_IMAGE" /usr/share/pasturestack/manifests/docker-package-graph.txt > evidence/docker-package-graph.txt
-          container=$(docker create "$DAPPER_IMAGE")
-          docker cp "$container:/usr/bin/docker" evidence/docker-cli
-          docker rm "$container"
-          sha256sum evidence/docker-cli | awk '{print $1}' > evidence/docker-cli.sha256
-          chmod +x evidence/docker-cli
-          PYTHONDONTWRITEBYTECODE=1 python3 .github/scripts/docker_manifest_digest_proof.py > evidence/docker-manifest-digest-proof.json
-          PYTHONDONTWRITEBYTECODE=1 python3 .github/scripts/test_builder_vulnerability_policy.py
-          python3 .github/scripts/enforce-runtime-vulnerabilities.py --scope builder --repository PastureStack/ecr-credential-sync < evidence/dapper-security.json
-          test "$(date -u +%s)" -lt "$(date -u -d '2026-11-06T00:00:00Z' +%s)"
-          cp .github/dapper-unfixed.json .github/dapper-headers.json evidence/
-          tar --sort=name --owner=0 --group=0 --numeric-owner --exclude=docker-cli \
-            -C evidence -cJf "$PWD/$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-builder-evidence.tar.xz" .
-          docker run --rm --network none \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/$release_dir:/release" \
-            -v "$cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" image --skip-db-update --offline-scan \
-            --scanners vuln,secret --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
-            --list-all-pkgs --format json \
-            --output "/release/ecr-credential-sync-${RELEASE_TAG#v}-runtime-security.json" \
-            --exit-code 1 "$RUNTIME_IMAGE"
-          jq -e '[.Results[]? | select(.Type == "gobinary") | .Packages[]?] | length > 0' \
-            "$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-runtime-security.json" >/dev/null
-          docker run --rm --network none \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/$release_dir:/release" \
-            -v "$cache:/root/.cache/trivy" \
-            "$TRIVY_IMAGE" image --skip-db-update --offline-scan --format cyclonedx \
-            --output "/release/ecr-credential-sync-${RELEASE_TAG#v}-image.cdx.json" "$RUNTIME_IMAGE"
-          python3 scripts/generate-source-sbom.py \
-            --version "${RELEASE_TAG#v}" \
-            --output "$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-source.cdx.json"
-          jq -e --arg version "${RELEASE_TAG#v}" '
-            .metadata.component.version == $version and
-            .metadata.component["bom-ref"] ==
-              ("pkg:github/PastureStack/ecr-credential-sync@" + $version) and
-            .metadata.component.purl ==
-              ("pkg:github/PastureStack/ecr-credential-sync@" + $version)
-          ' "$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-source.cdx.json" >/dev/null
-          cp dist/runtime-image-build.json \
-            "$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-runtime-build.json"
-          for sbom in "$release_dir"/*.cdx.json; do
-            jq -e '.bomFormat == "CycloneDX" and (.serialNumber | length > 0) and ([.components[]?] | length > 0)' "$sbom" >/dev/null
-          done
-
-          source_epoch="$(git show -s --format=%ct HEAD)"
-          find "$release_root" -exec touch -h -d "@${source_epoch}" {} +
-          tar --sort=name --mtime="@${source_epoch}" --owner=0 --group=0 --numeric-owner \
-            -C "$release_dir" -cJf "$release_dir/ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64.tar.xz" \
+          gzip -dc dist/security-runtime/images.tar.gz | docker load
+          image="$TARGET_REPOSITORY:$RELEASE_TAG"
+          docker image inspect "$image" > "$RUNNER_TEMP/loaded-image.json"
+          source=$(cat dist/security-runtime/source-revision.txt)
+          jq -n --arg source "$source" --arg version "$RELEASE_TAG" \
+            --slurpfile original dist/security-runtime/images.json --slurpfile loaded "$RUNNER_TEMP/loaded-image.json" \
+            --slurpfile raw dist/security-runtime/runtime-security.json --slurpfile effective dist/security-runtime/runtime-security.effective.json \
+            --slurpfile bom dist/security-runtime/runtime.cdx.json \
+            '{source:$source,version:$version,original:$original[0],loaded:$loaded[0],raw:$raw[0],effective:$effective[0],bom:$bom[0]}' \
+            | python3 .github/scripts/check-publication-input.py > dist/security-runtime/publication-validation.json
+          product="$RUNNER_TEMP/ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64"
+          mkdir -p "$product"
+          container=$(docker create "$image")
+          trap 'docker rm -v "$container" >/dev/null 2>&1 || true' EXIT
+          docker cp "$container:/usr/local/bin/ecr-credential-sync" "$product/"
+          docker cp "$container:/licenses/." "$product/"
+          docker rm -v "$container" >/dev/null
+          trap - EXIT
+          source_epoch=$(git show -s --format=%ct HEAD)
+          tar --sort=name --mtime="@$source_epoch" --owner=0 --group=0 --numeric-owner \
+            -C "$RUNNER_TEMP" -cJf "dist/security-runtime/ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64.tar.xz" \
             "ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64"
-          (
-            cd "$release_dir"
-            sha256sum \
-              "ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64.tar.xz" \
-              "ecr-credential-sync-${RELEASE_TAG#v}-image.cdx.json" \
-              "ecr-credential-sync-${RELEASE_TAG#v}-source.cdx.json" \
-              "ecr-credential-sync-${RELEASE_TAG#v}-runtime-build.json" \
-              "ecr-credential-sync-${RELEASE_TAG#v}-runtime-security.json" \
-              "ecr-credential-sync-${RELEASE_TAG#v}-builder-evidence.tar.xz" \
-              > SHA256SUMS
-          )
+          cp dist/security-runtime/runtime.cdx.json "dist/security-runtime/ecr-credential-sync-${RELEASE_TAG#v}-image.cdx.json"
+          cp dist/security-runtime/runtime-security.json "dist/security-runtime/ecr-credential-sync-${RELEASE_TAG#v}-security.json"
+          cp dist/security-runtime/runtime-security.effective.json "dist/security-runtime/ecr-credential-sync-${RELEASE_TAG#v}-security.effective.json"
 
-      - name: Publish immutable runtime image
+      - name: Publish or resume without overwriting an OCI tag
         id: publish
         shell: bash
-        env:
-          GHCR_TOKEN: ${{ secrets.GHCR_PUBLISH_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$RUNTIME_IMAGE"
-          reference="$(docker image inspect --format '{{index .RepoDigests 0}}' "$RUNTIME_IMAGE")"
-          digest="${reference#*@}"
-          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            printf 'ECR_SYNC_RELEASE_DIGEST_INVALID reference=%s\n' "$reference" >&2
-            exit 1
+          image="$TARGET_REPOSITORY:$RELEASE_TAG"
+          expected=$(jq -r .testedImageId dist/security-runtime/publication-validation.json)
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "$image" >/dev/null 2>"$RUNNER_TEMP/manifest-error"; then
+            actual=$(docker buildx imagetools inspect "$image" --raw | jq -er .config.digest)
+            test "$actual" = "$expected" || { echo 'Existing OCI tag differs from the native producer; refusing overwrite' >&2; exit 1; }
+          else
+            grep -Eq 'manifest unknown|no such manifest' "$RUNNER_TEMP/manifest-error"
+            docker push "$image"
           fi
+          digest=$(docker buildx imagetools inspect "$image" | awk '$1=="Digest:"{print $2;exit}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          actual=$(docker buildx imagetools inspect "$image" --raw | jq -er .config.digest)
+          test "$actual" = "$expected"
+          source=$(cat dist/security-runtime/source-revision.txt)
+          jq -n --arg image "$image" --arg digest "$digest" --arg config "$actual" --arg source "$source" --arg producer "$PRODUCER_RUN" \
+            '{image:$image,digest:$digest,configDigest:$config,source:$source,producerRun:$producer,rebuiltForPublication:false}' > dist/security-runtime/registry-images.json
           printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+          (cd dist/security-runtime && find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS && sha256sum --check --strict SHA256SUMS)
 
-          # Give actions/attest a run-owned canonical HOME and Docker config.
-          # This preserves both the runner's existing HOME and the isolated
-          # Buildx builder configuration used above.
-          attest_home="$RUNNER_TEMP/ecr-release-attest-home"
-          test ! -e "$attest_home"
-          mkdir -m 0700 "$attest_home"
-          attest_config_root="$attest_home/.docker"
-          attest_config_file="$attest_config_root/config.json"
-          mkdir -m 0700 "$attest_config_root"
-          printf '%s' "$GHCR_TOKEN" | env HOME="$attest_home" DOCKER_CONFIG="$attest_config_root" \
-            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          test -f "$attest_config_file"
-          {
-            printf 'HOME=%s\n' "$attest_home"
-            printf 'DOCKER_CONFIG=%s\n' "$attest_config_root"
-            printf 'ATTEST_HOME=%s\n' "$attest_home"
-          } >> "$GITHUB_ENV"
-
-      - name: Attest release evidence
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-checksums: dist/release/SHA256SUMS
-
-      - name: Attest runtime image
+      - name: Attest exact runtime image
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.TARGET_REPOSITORY }}
           subject-digest: ${{ steps.publish.outputs.digest }}
           push-to-registry: true
 
-      - name: Publish GitHub release
+      - name: Attest release evidence
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/security-runtime/SHA256SUMS
+
+      - name: Complete or verify the same release assets
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "ECR Credential Sync ${RELEASE_TAG#v}" \
-            --notes 'Maintained ECR credential synchronization runtime published from a pure numeric version, with tests, vulnerability gate, SBOMs, checksums, and build provenance.' \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-linux-amd64.tar.xz" \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-image.cdx.json" \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-source.cdx.json" \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-runtime-build.json" \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-runtime-security.json" \
-            "dist/release/ecr-credential-sync-${RELEASE_TAG#v}-builder-evidence.tar.xz" \
-            dist/release/SHA256SUMS
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('dist/security-runtime')
+          expected={p.name:{'digest':'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest(),'size':p.stat().st_size} for p in root.iterdir() if p.is_file()}
+          Path('dist/expected-assets.json').write_text(json.dumps(expected))
+          PY
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json apiUrl --jq .apiUrl > "$RUNNER_TEMP/release-api-url" 2>"$RUNNER_TEMP/release-error"; then
+            grep -Eqi 'not found|HTTP 404' "$RUNNER_TEMP/release-error"
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "ECR Credential Sync ${RELEASE_TAG#v}" \
+              --notes "Publishes the exact tested and scanned protected-main runtime from producer run $PRODUCER_RUN. No runtime rebuild during publication. Existing tags and assets are never overwritten."
+            gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json apiUrl --jq .apiUrl > "$RUNNER_TEMP/release-api-url"
+          fi
+          release_api_url=$(cat "$RUNNER_TEMP/release-api-url")
+          [[ "$release_api_url" =~ ^https://api.github.com/repos/$GITHUB_REPOSITORY/releases/[0-9]+$ ]]
+          gh api "$release_api_url" > "$RUNNER_TEMP/release.json"
+          jq -n --slurpfile expected dist/expected-assets.json --slurpfile release "$RUNNER_TEMP/release.json" \
+            '{expected:$expected[0],assets:$release[0].assets}' | python3 .github/scripts/check-release-assets.py > "$RUNNER_TEMP/missing-assets"
+          while IFS= read -r name; do
+            gh release upload "$RELEASE_TAG" "dist/security-runtime/$name" --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/missing-assets"
+          gh api "$release_api_url" > "$RUNNER_TEMP/release.json"
+          jq -n --slurpfile expected dist/expected-assets.json --slurpfile release "$RUNNER_TEMP/release.json" \
+            '{expected:$expected[0],assets:$release[0].assets}' | python3 .github/scripts/check-release-assets.py > "$RUNNER_TEMP/missing-after"
+          test ! -s "$RUNNER_TEMP/missing-after"
+          if jq -e .draft "$RUNNER_TEMP/release.json" >/dev/null; then
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          fi
 
-      - name: Preserve complete release scan evidence
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ecr-release-security-${{ github.sha }}
-          path: |
-            evidence/
-            dist/release/
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Clean run-owned resources
+      - name: Close registry authentication
         if: always()
         shell: bash
-        run: |
-          set +e
-          cleanup_status=0
-          if [ -n "${ATTEST_HOME:-}" ]; then
-            env HOME="$ATTEST_HOME" DOCKER_CONFIG="$ATTEST_HOME/.docker" \
-              docker logout ghcr.io >/dev/null 2>&1
-            rm -rf -- "$ATTEST_HOME" || cleanup_status=$?
-          fi
-          if [ -n "${BUILDER_DOCKER_CONFIG:-}" ]; then
-            env DOCKER_CONFIG="$BUILDER_DOCKER_CONFIG" \
-              docker logout ghcr.io >/dev/null 2>&1
-          fi
-          if [ -n "${RELEASE_BUILDER:-}" ]; then
-            env DOCKER_CONFIG="$BUILDER_DOCKER_CONFIG" \
-              "$LOCKED_BUILDX" rm "$RELEASE_BUILDER" >/dev/null 2>&1
-          fi
-          for image in "${RUNTIME_IMAGE:-}" "$DAPPER_IMAGE" "$TRIVY_IMAGE"; do
-            if [ -n "$image" ] && docker image inspect "$image" >/dev/null 2>&1; then
-              docker image rm -f "$image" >/dev/null 2>&1
-            fi
-          done
-          if [ -n "${TRIVY_CACHE_IDENTITY:-}" ]; then
-            bash scripts/cleanup-exact-trivy-cache \
-              "$RUNNER_TEMP/trivy-cache" "$TRIVY_CACHE_IDENTITY" || cleanup_status=$?
-          fi
-          rm -rf -- bin dist evidence \
-            "$RUNNER_TEMP/ecr-release-buildx" \
-            "$RUNNER_TEMP/ecr-release-docker-config" || cleanup_status=$?
-          exit "$cleanup_status"
+        run: docker logout ghcr.io >/dev/null 2>&1
