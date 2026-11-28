@@ -200,9 +200,9 @@ brand_source_has_forbidden_reference() {
     ':(top,exclude)UNOFFICIAL_MAINTENANCE_FORK.md'
 }
 
-require_marker Dockerfile.dapper 'ARG GO_VERSION=1.27.3' ECR_SYNC_GO_VERSION_NOT_CURRENT
-require_marker Dockerfile.dapper 'ARG GO_LINUX_AMD64_SHA256=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40' ECR_SYNC_GO_AMD64_SHA_MISSING
-require_marker Dockerfile.dapper 'ARG GO_LINUX_ARM64_SHA256=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49' ECR_SYNC_GO_ARM64_SHA_MISSING
+require_marker Dockerfile.dapper 'ARG GO_VERSION=1.27.4' ECR_SYNC_GO_VERSION_NOT_CURRENT
+require_marker Dockerfile.dapper 'ARG GO_LINUX_AMD64_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840' ECR_SYNC_GO_AMD64_SHA_MISSING
+require_marker Dockerfile.dapper 'ARG GO_LINUX_ARM64_SHA256=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92' ECR_SYNC_GO_ARM64_SHA_MISSING
 require_marker Dockerfile.dapper 'XDG_CONFIG_HOME=/tmp/go-config' ECR_SYNC_GO_TELEMETRY_CONFIG_ROOT_MISSING
 require_marker Dockerfile.dapper 'telemetry_root=/tmp/go-config/go/telemetry' ECR_SYNC_GO_TELEMETRY_ROOT_MISSING
 require_marker Dockerfile.dapper '/usr/local/go/bin/go telemetry off' ECR_SYNC_GO_TELEMETRY_OFF_COMMAND_MISSING
@@ -459,7 +459,7 @@ require_marker main.go 'AWS_ECR_ENDPOINT_URL' ECR_SYNC_ECR_ENDPOINT_OVERRIDE_MIS
 require_marker main.go 'errors.Join(synchronizationErrors...)' ECR_SYNC_PLATFORM_FAILURE_RETRY_MISSING
 require_marker main.go 'defaultCredentialEmail = "not-required@invalid"' ECR_SYNC_RESERVED_EMAIL_MISSING
 require_marker internal/platformapi/client.go 'endpoint := service.client.baseURL + "/registryCredentials/" + url.PathEscape(existing.ID)' ECR_SYNC_UNTRUSTED_SELF_LINK_NOT_IGNORED
-require_marker README.md 'ghcr.io/pasturestack/ecr-credential-sync:v3.1.6' ECR_SYNC_README_VERSION_TAG_MISSING
+require_marker README.md 'ghcr.io/pasturestack/ecr-credential-sync:v3.1.7' ECR_SYNC_README_VERSION_TAG_MISSING
 require_marker .github/workflows/release.yml '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]' ECR_SYNC_NUMERIC_RELEASE_GATE_MISSING
 require_marker .github/workflows/release.yml 'workflow_dispatch:' ECR_SYNC_RELEASE_RECOVERY_ENTRY_MISSING
 require_marker .github/workflows/release.yml 'export DOCKER_CONFIG="$docker_config_root"' ECR_SYNC_RELEASE_BUILDER_CONFIG_MISSING
@@ -683,11 +683,11 @@ if ! (
     test "${HOST_BUILDX_SOURCE_SHA256-}" = 'fb28b5c2a198d05482f0656dfb7ee161240a904e36697bf7108e5d517f23854b' &&
     test "${HOST_BUILDX_SECURITY_PATCH_PATH-}" = 'toolchain/buildx-security.patch' &&
     test "${HOST_BUILDX_SECURITY_PATCH_SHA256-}" = 'a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7' &&
-    test "${HOST_BUILDX_GO_VERSION-}" = '1.27.3' &&
+    test "${HOST_BUILDX_GO_VERSION-}" = '1.27.4' &&
     test "${HOST_BUILDX_GO_PLATFORM-}" = 'linux-amd64' &&
-    test "${HOST_BUILDX_GO_FILENAME-}" = 'go1.27.3.linux-amd64.tar.gz' &&
-    test "${HOST_BUILDX_GO_URL-}" = 'https://go.dev/dl/go1.27.3.linux-amd64.tar.gz' &&
-    test "${HOST_BUILDX_GO_SHA256-}" = '65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40' &&
+    test "${HOST_BUILDX_GO_FILENAME-}" = 'go1.27.4.linux-amd64.tar.gz' &&
+    test "${HOST_BUILDX_GO_URL-}" = 'https://go.dev/dl/go1.27.4.linux-amd64.tar.gz' &&
+    test "${HOST_BUILDX_GO_SHA256-}" = '7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840' &&
     test "${HOST_BUILDX_GO_ARCHIVE_VERSION-}" = 'v0.3.0' &&
     test "${HOST_BUILDX_X_MOD_VERSION-}" = 'v0.41.0' &&
     test "${HOST_BUILDX_UPSTREAM_GRPC_VERSION-}" = 'v1.82.1' &&
@@ -721,7 +721,7 @@ require_marker .github/workflows/repository-integrity.yml \
   'PastureStack/.github/.github/workflows/repository-integrity.yml@0830b344f020bcb7792a112c376bbfac48e63fa5' \
   ECR_SYNC_REPOSITORY_INTEGRITY_NOT_PINNED
 require_marker .github/workflows/supply-chain.yml \
-  'aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969' \
+  'ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb' \
   ECR_SYNC_TRIVY_NOT_PINNED
 require_marker .github/workflows/supply-chain.yml \
   'test "$HOST_BUILDX_INSTALL_METHOD" = repository-locked-source-builder' \
@@ -925,7 +925,7 @@ require_marker SECURITY.md '`jq` `1.8.1-4ubuntu2`' ECR_SYNC_DAPPER_JQ_SECURITY_V
 require_marker SECURITY.md 'archive hash' ECR_SYNC_RUNTIME_EXPORT_SECURITY_CONTRACT_MISSING
 require_marker SECURITY.md '`off YYYY-MM-DD`' ECR_SYNC_GO_TELEMETRY_SECURITY_CONTRACT_MISSING
 require_marker go.mod 'go 1.26.0' ECR_SYNC_GO_LANGUAGE_FLOOR_MISSING
-require_marker go.mod 'toolchain go1.27.3' ECR_SYNC_GO_TOOLCHAIN_MISSING
+require_marker go.mod 'toolchain go1.27.4' ECR_SYNC_GO_TOOLCHAIN_MISSING
 require_marker go.mod 'github.com/aws/aws-sdk-go-v2 v1.43.8' ECR_SYNC_AWS_SDK_V2_CORE_MISSING
 require_marker go.mod 'github.com/aws/aws-sdk-go-v2/config v1.32.39' ECR_SYNC_AWS_SDK_V2_CONFIG_MISSING
 require_marker go.mod 'github.com/aws/aws-sdk-go-v2/credentials v1.19.38' ECR_SYNC_AWS_SDK_V2_CREDENTIALS_MISSING
@@ -1066,5 +1066,5 @@ if [ "$failure_count" -ne 0 ]; then
   exit 1
 fi
 
-printf 'ECR_SYNC_SOURCE_GATES_OK go=1.27.3 go_telemetry=off-source-date-epoch-utc go_telemetry_readbacks=5 go_telemetry_cleanup_cwd=two-callers-explicit-root-before-delete docker=29.7.2 docker_cli_source_built=go1.27.3 buildx=0.36.1 dapper_buildx_executable_version=v0.36.1 buildx_go_archive=v0.3.0 buildx_x_mod=v0.41.0 buildx_grpc=v1.83.2 buildx_cves_fixed=5 buildx_patch=sha256:a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7 jq=1.8.1 jq_package=1.8.1-4ubuntu2 host_buildx=0.36.1 host_buildx_binary=sha256:f310f44b12ea74044f8083c840e3da4646efe0eebea4d82d829d15dff5b2aadb host_buildx_builds=2-offline-reproducible host_buildkit=0.32.2 buildkit_version_readback=exact-single-record dapper_identity=buildx-iid+metadata-config+daemon-config-or-manifest ubuntu_builder=26.04 snapshot=20260909T000000Z runtime_base=scratch non_root=1 legal_files=%s endpoint_override=bounded brand_gate=tracked_source_only buildx_legacy_module_removed=1 embedded_patch_whitespace_scope=exact-path-with-inner-validation runtime_mtime_normalization=all_local_copy_inputs dapper_reproducibility=semantic-toolchain-and-runtime-outputs runtime_export=docker-archive-explicit-load runtime_builder=exact-run-owned-pinned sbom_trivy_gate=1\n' \
+printf 'ECR_SYNC_SOURCE_GATES_OK go=1.27.4 go_telemetry=off-source-date-epoch-utc go_telemetry_readbacks=5 go_telemetry_cleanup_cwd=two-callers-explicit-root-before-delete docker=29.7.2 docker_cli_source_built=go1.27.4 buildx=0.36.1 dapper_buildx_executable_version=v0.36.1 buildx_go_archive=v0.3.0 buildx_x_mod=v0.41.0 buildx_grpc=v1.83.2 buildx_cves_fixed=5 buildx_patch=sha256:a29fdda204d592d0d46ed32b5fdc4336a7b3a7276301836d0a75b9386ca780f7 jq=1.8.1 jq_package=1.8.1-4ubuntu2 host_buildx=0.36.1 host_buildx_binary=sha256:f310f44b12ea74044f8083c840e3da4646efe0eebea4d82d829d15dff5b2aadb host_buildx_builds=2-offline-reproducible host_buildkit=0.32.2 buildkit_version_readback=exact-single-record dapper_identity=buildx-iid+metadata-config+daemon-config-or-manifest ubuntu_builder=26.04 snapshot=20260909T000000Z runtime_base=scratch non_root=1 legal_files=%s endpoint_override=bounded brand_gate=tracked_source_only buildx_legacy_module_removed=1 embedded_patch_whitespace_scope=exact-path-with-inner-validation runtime_mtime_normalization=all_local_copy_inputs dapper_reproducibility=semantic-toolchain-and-runtime-outputs runtime_export=docker-archive-explicit-load runtime_builder=exact-run-owned-pinned sbom_trivy_gate=1\n' \
   "$legal_count"
