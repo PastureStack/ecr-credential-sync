@@ -1397,6 +1397,278 @@
         "peerLedgerSha256": "e52e759becb11a5d223050abe8b94c24ebf34b74a5d4d4fb42b93d8472304381",
         "scope": "exact package/version/PURL; final native ECR scan required"
       }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "binutils",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "binutils",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "binutils-common",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils-common@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "binutils-common",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils-common@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "binutils-x86-64-linux-gnu",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils-x86-64-linux-gnu@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "binutils-x86-64-linux-gnu",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/binutils-x86-64-linux-gnu@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "libbinutils",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libbinutils@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "libbinutils",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libbinutils@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "libctf-nobfd0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libctf-nobfd0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "libctf-nobfd0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libctf-nobfd0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "libctf0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libctf0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "libctf0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libctf0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "libgprofng0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libgprofng0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "libgprofng0",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libgprofng0@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6844",
+      "package": "libsframe3",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libsframe3@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6844.json",
+      "vendorEvidenceSha256": "a6bfce82b9425e0c0dbb55b1c13b95699df2161e8b42589dfac3a1dacf97d468",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-6845",
+      "package": "libsframe3",
+      "version": "2.46-3ubuntu2.1",
+      "purl": "pkg:deb/ubuntu/libsframe3@2.46-3ubuntu2.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-6845.json",
+      "vendorEvidenceSha256": "b4df87641c59e4e19fa8142aa39b06021f2ac20218c482152b98fdaa606c705a",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute binutils: deferred. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
+    },
+    {
+      "id": "CVE-2026-35371",
+      "package": "rust-coreutils",
+      "version": "0.10.0-1ubuntu2~26.04.1",
+      "purl": "pkg:deb/ubuntu/rust-coreutils@0.10.0-1ubuntu2~26.04.1?arch=amd64&distro=ubuntu-26.04",
+      "severity": "MEDIUM",
+      "status": "no_official_fix",
+      "officialEvidence": "https://ubuntu.com/security/cves/CVE-2026-35371.json",
+      "vendorEvidenceSha256": "03535edd4ed235b6da52c36f1606de7ec8b764aad95510c3fffc368621df09b6",
+      "checkedAt": "2026-11-29",
+      "reason": "Canonical Ubuntu Resolute rust-coreutils: needed. Exact observed builder finding; tracks unresolved risk, not an assertion of code absence.",
+      "trackingEvidence": {
+        "nativeScanSha256": "83fe83396a138433470b9aeafb803125ea5b72fa94f0fcb7c2394bb36feafa38",
+        "scope": "exact observed package/version/PURL"
+      }
     }
   ]
 }
