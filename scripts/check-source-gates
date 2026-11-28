@@ -715,7 +715,7 @@ for package_key in BASH CA_CERTIFICATES CURL GCC GIT JQ LIBC6_DEV LINUX_LIBC_DEV
     "ECR_SYNC_DAPPER_APT_PIN_MISSING_${package_key}"
 done
 require_marker Dockerfile.dapper 'dpkg -i /opt/pasturestack-ca-certificates.deb' ECR_SYNC_CA_SECURITY_OVERLAY_MISSING
-require_marker Dockerfile.dapper '20260816ubuntu0.26.04.1' ECR_SYNC_CA_SECURITY_VERSION_MISSING
+require_marker Dockerfile.dapper '20260816ubuntu0.26.04.2' ECR_SYNC_CA_SECURITY_VERSION_MISSING
 
 require_marker .github/workflows/repository-integrity.yml \
   'PastureStack/.github/.github/workflows/repository-integrity.yml@0830b344f020bcb7792a112c376bbfac48e63fa5' \
