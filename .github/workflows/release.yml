@@ -137,18 +137,21 @@ jobs:
           expected={p.name:{'digest':'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest(),'size':p.stat().st_size} for p in root.iterdir() if p.is_file()}
           Path('dist/expected-assets.json').write_text(json.dumps(expected))
           PY
-          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release.json" 2>"$RUNNER_TEMP/release-error"; then
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json apiUrl --jq .apiUrl > "$RUNNER_TEMP/release-api-url" 2>"$RUNNER_TEMP/release-error"; then
             grep -Eqi 'not found|HTTP 404' "$RUNNER_TEMP/release-error"
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "ECR Credential Sync ${RELEASE_TAG#v}" \
               --notes "Publishes the exact tested and scanned protected-main runtime from producer run $PRODUCER_RUN. No runtime rebuild during publication. Existing tags and assets are never overwritten."
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release.json"
+            gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json apiUrl --jq .apiUrl > "$RUNNER_TEMP/release-api-url"
           fi
+          release_api_url=$(cat "$RUNNER_TEMP/release-api-url")
+          [[ "$release_api_url" =~ ^https://api.github.com/repos/$GITHUB_REPOSITORY/releases/[0-9]+$ ]]
+          gh api "$release_api_url" > "$RUNNER_TEMP/release.json"
           jq -n --slurpfile expected dist/expected-assets.json --slurpfile release "$RUNNER_TEMP/release.json" \
             '{expected:$expected[0],assets:$release[0].assets}' | python3 .github/scripts/check-release-assets.py > "$RUNNER_TEMP/missing-assets"
           while IFS= read -r name; do
             gh release upload "$RELEASE_TAG" "dist/security-runtime/$name" --repo "$GITHUB_REPOSITORY"
           done < "$RUNNER_TEMP/missing-assets"
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release.json"
+          gh api "$release_api_url" > "$RUNNER_TEMP/release.json"
           jq -n --slurpfile expected dist/expected-assets.json --slurpfile release "$RUNNER_TEMP/release.json" \
             '{expected:$expected[0],assets:$release[0].assets}' | python3 .github/scripts/check-release-assets.py > "$RUNNER_TEMP/missing-after"
           test ! -s "$RUNNER_TEMP/missing-after"

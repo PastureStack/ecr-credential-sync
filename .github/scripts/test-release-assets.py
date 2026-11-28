@@ -21,4 +21,9 @@ class Assets(unittest.TestCase):
     def test_path_and_empty_manifest_rejected(self):
         self.data['expected']['../x']={'digest':'sha256:'+'c'*64,'size':2}
         with self.assertRaises(ValueError):m.verify(self.data)
+    def test_draft_resume_uses_verified_release_id_instead_of_published_only_tag_endpoint(self):
+        workflow=(Path(__file__).resolve().parents[1]/'workflows/release.yml').read_text(encoding='utf-8')
+        self.assertIn('--json apiUrl --jq .apiUrl',workflow)
+        self.assertIn('gh api "$release_api_url"',workflow)
+        self.assertNotIn('releases/tags/$RELEASE_TAG',workflow)
 if __name__=='__main__':unittest.main()
