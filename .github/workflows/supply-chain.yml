@@ -980,6 +980,31 @@ jobs:
             jq -e '([.components[]?] | length) > 0' "$sbom" >/dev/null
           done
 
+      - name: Retain the exact verified runtime for immutable publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/test-publication-input.py
+          python3 .github/scripts/test-release-assets.py
+          image="ghcr.io/pasturestack/ecr-credential-sync:$VERSION_OVERRIDE"
+          docker tag "$RUNTIME_IMAGE" "$image"
+          mkdir -p dist/security-runtime
+          docker image inspect "$image" > dist/security-runtime/images.json
+          docker save "$image" | gzip -n > dist/security-runtime/images.tar.gz
+          cp evidence/runtime-security.json evidence/runtime.cdx.json dist/security-runtime/
+          cp evidence/runtime-security.json dist/security-runtime/runtime-security.effective.json
+          cp evidence/source.cdx.json dist/security-runtime/source.cdx.json
+          printf '%s\n' "$GITHUB_SHA" > dist/security-runtime/source-revision.txt
+          (cd dist/security-runtime && sha256sum -- *.json *.txt images.tar.gz > SHA256SUMS)
+
+      - name: Retain exact publication input
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: security-runtime-${{ github.sha }}
+          path: dist/security-runtime/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload review evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
