@@ -227,16 +227,19 @@ The project remains licensed under the existing [Apache License 2.0](LICENSE).
 The license was not replaced by PastureStack. Vendored dependencies retain their
 own copyright, license, and notice files; redistribution must preserve them.
 
-## October 2026 security maintenance
+## Build security
 
-Maintained Go builds select the patched Go 1.27.4 compiler without raising the existing Go language requirement. Ubuntu build/runtime stages apply the checksum-pinned `ca-certificates 20260816ubuntu0.26.04.1` security package after their frozen APT baseline; the final trust store and installed version are verified. Release artifacts must pass the repository's existing checks before publication.
+Build and runtime versions are checksum-pinned in the build recipe. Release
+checks verify the actual executable dependencies, package inventory and SBOM;
+source declarations alone do not establish installed versions. Raw scan reports
+and the exact vendor-unfixed review ledger remain part of the release evidence.
 
 The Dapper environment additionally applies `toolchain/ubuntu-security-packages.lock`
 from the signed October 23 Ubuntu snapshot, using isolated APT indexes and only
 upgrading packages already installed. This includes the fixed curl libraries and
 OpenSSL without changing the base snapshot or adding runtime dependencies. Both
 host and Dapper Buildx retain version 0.36.1 and rebuild its containerd dependency
-at 2.3.7 for official same-series security fixes, with OpenTelemetry v1.45.0; the exact reproducible host binary remains SHA-256
+at 2.3.7 for official same-series security fixes, with OpenTelemetry v1.47.0; the exact reproducible host binary remains SHA-256
 locked. The final service image remains `scratch`.
 ### Complete build-environment gate
 
